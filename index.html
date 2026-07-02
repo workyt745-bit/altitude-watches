@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Altitude — Sport Watches</title>
+<style>
+  :root{
+    --bg:#ffffff;
+    --ink:#101316;
+    --muted:#6b7177;
+    --line:#e7e9eb;
+    --signal:#ff4d2e;
+    --panel:#f3f4f5;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:'Helvetica Neue',Arial,sans-serif;
+  }
+  a{color:inherit; text-decoration:none;}
+  button{font-family:inherit; cursor:pointer;}
+  :focus-visible{outline:2px solid var(--signal); outline-offset:2px;}
+
+  .topbar{
+    background:var(--ink); color:#fff; text-align:center; padding:0.5rem; font-size:0.78rem;
+    letter-spacing:0.04em;
+  }
+  header{
+    display:flex; justify-content:space-between; align-items:center;
+    padding:1.2rem 5vw; border-bottom:1px solid var(--line);
+    position:sticky; top:0; background:var(--bg); z-index:50;
+  }
+  .logo{font-weight:800; font-size:1.3rem; letter-spacing:-0.02em;}
+  .logo span{color:var(--signal);}
+  nav{display:flex; gap:2rem; font-size:0.88rem; font-weight:600;}
+  nav a.active{color:var(--signal);}
+  .header-icons{display:flex; gap:1.2rem; align-items:center; font-size:0.85rem; font-weight:600;}
+
+  .hero{
+    position:relative; min-height:60vh; display:flex; align-items:center;
+    padding:0 5vw; background:var(--ink); color:#fff; overflow:hidden;
+  }
+  .hero::before{
+    content:''; position:absolute; right:-10%; top:-20%; width:60%; height:140%;
+    background:radial-gradient(circle, rgba(255,77,46,0.25), transparent 65%);
+  }
+  .hero-content{position:relative; max-width:520px; padding:4rem 0;}
+  .hero-tag{color:var(--signal); font-weight:700; font-size:0.85rem; letter-spacing:0.08em; margin-bottom:1rem;}
+  .hero h1{font-size:clamp(2.2rem,5vw,3.4rem); font-weight:800; line-height:1.05; letter-spacing:-0.02em;}
+  .hero p{color:#b7bcc1; margin-top:1.2rem; max-width:38ch;}
+  .hero-cta{
+    margin-top:1.8rem; background:var(--signal); color:#fff; border:none; padding:0.9rem 1.8rem;
+    border-radius:3px; font-weight:700; font-size:0.92rem; transition:transform 0.15s ease;
+  }
+  .hero-cta:hover{transform:translateY(-2px);}
+  .hero-watch{
+    position:absolute; right:6vw; top:50%; transform:translateY(-50%);
+    width:220px; height:220px; border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, #3a3f45, #15171a 70%);
+    border:6px solid #2a2d31;
+    display:none;
+  }
+  @media (min-width:900px){ .hero-watch{display:block;} }
+
+  .strip{
+    display:flex; justify-content:center; gap:3rem; padding:1.4rem 5vw; border-bottom:1px solid var(--line);
+    font-size:0.82rem; color:var(--muted); flex-wrap:wrap;
+  }
+  .strip span strong{color:var(--ink);}
+
+  section{padding:4rem 5vw;}
+  .section-head{display:flex; justify-content:space-between; align-items:baseline; margin-bottom:2rem;}
+  .section-head h2{font-size:1.6rem; font-weight:800;}
+  .filter-tabs{display:flex; gap:0.6rem; flex-wrap:wrap;}
+  .filter-tab{
+    padding:0.5rem 1.1rem; border:1px solid var(--line); border-radius:99px; font-size:0.82rem; font-weight:600;
+    background:#fff; color:var(--muted);
+  }
+  .filter-tab.active{background:var(--ink); color:#fff; border-color:var(--ink);}
+
+  .product-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:1.8rem;}
+  .product-card{display:flex; flex-direction:column;}
+  .product-img{
+    aspect-ratio:1; border-radius:10px; background:var(--panel);
+    display:flex; align-items:center; justify-content:center; position:relative; overflow:hidden;
+    transition:transform 0.2s ease;
+  }
+  .product-card:hover .product-img{transform:translateY(-4px);}
+  .product-img img{
+    width:100%; height:100%; object-fit:cover;
+  }
+  .tag-sale{
+    position:absolute; top:0.7rem; left:0.7rem; background:var(--signal); color:#fff;
+    font-size:0.68rem; font-weight:700; padding:0.2rem 0.55rem; border-radius:3px;
+  }
+  .wish-btn{
+    position:absolute; top:0.6rem; right:0.6rem; width:30px; height:30px; border-radius:50%;
+    background:#fff; border:none; font-size:0.9rem; display:flex; align-items:center; justify-content:center;
+  }
+  .wish-btn.active{color:var(--signal);}
+  .product-meta{padding-top:0.9rem;}
+  .product-meta .cat{font-size:0.75rem; color:var(--muted); text-transform:uppercase; letter-spacing:0.05em;}
+  .product-meta .name{font-weight:700; margin:0.2rem 0;}
+  .price-line{display:flex; gap:0.5rem; align-items:baseline;}
+  .price-line .now{font-weight:800;}
+  .price-line .was{color:var(--muted); text-decoration:line-through; font-size:0.85rem;}
+  .color-dots{display:flex; gap:0.4rem; margin-top:0.5rem;}
+  .color-dots .dot{width:14px; height:14px; border-radius:50%; cursor:pointer; border:1px solid var(--line);}
+
+  .compare-band{background:var(--panel); display:flex; gap:1.5rem; align-items:center; flex-wrap:wrap;}
+  .spec-table{width:100%; border-collapse:collapse; font-size:0.9rem;}
+  .spec-table th, .spec-table td{text-align:left; padding:0.9rem; border-bottom:1px solid var(--line);}
+  .spec-table th{color:var(--muted); font-weight:600; font-size:0.78rem; text-transform:uppercase;}
+
+  footer{border-top:1px solid var(--line); padding:2.5rem 5vw; display:flex; justify-content:space-between; color:var(--muted); font-size:0.85rem; flex-wrap:wrap; gap:1rem;}
+
+  @media (max-width:760px){
+    nav{display:none;}
+    .strip{gap:1.5rem;}
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">FREE SHIPPING ON ORDERS OVER $60 · 2-YEAR WARRANTY ON ALL WATCHES</div>
+
+<header>
+  <div class="logo">ALTI<span>TUDE</span></div>
+  <nav>
+    <a href="#" class="active">Sport</a>
+    <a href="#">Smart</a>
+    <a href="#">Classic</a>
+    <a href="#">Accessories</a>
+  </nav>
+  <div class="header-icons">
+    <span>Search</span>
+    <span>Cart (0)</span>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-content">
+    <div class="hero-tag">SPORT COLLECTION</div>
+    <h1>Built for the<br>distance.</h1>
+    <p>Shock-resistant, water-rated, and tuned for tracking — gear that keeps pace with you, not the other way around.</p>
+    <button class="hero-cta">Shop Sport Watches</button>
+  </div>
+  <div class="hero-watch" aria-hidden="true"></div>
+</section>
+
+<div class="strip">
+  <span><strong>50m</strong> Water Resistance</span>
+  <span><strong>30hr</strong> Battery Life</span>
+  <span><strong>2 Year</strong> Warranty</span>
+  <span><strong>Free</strong> Returns</span>
+</div>
+
+<section>
+  <div class="section-head">
+    <h2>Sport Watches</h2>
+    <div class="filter-tabs">
+      <button class="filter-tab active">All</button>
+      <button class="filter-tab">Running</button>
+      <button class="filter-tab">Diving</button>
+      <button class="filter-tab">Trail</button>
+    </div>
+  </div>
+
+  <div class="product-grid" id="productGrid"></div>
+</section>
+
+<section class="compare-band">
+  <div style="flex:1; min-width:260px;">
+    <h2 style="font-size:1.4rem; font-weight:800; margin-bottom:0.6rem;">Compare the lineup</h2>
+    <p style="color:var(--muted); font-size:0.92rem; max-width:32ch;">Three builds, three different jobs — pick the one that matches your sport.</p>
+  </div>
+  <div style="flex:2; min-width:300px; overflow-x:auto;">
+    <table class="spec-table">
+      <tr><th></th><th>Trailhead</th><th>Riptide</th><th>Summit</th></tr>
+      <tr><td>Water resistance</td><td>30m</td><td>50m</td><td>20m</td></tr>
+      <tr><td>Battery life</td><td>24hr</td><td>30hr</td><td>40hr</td></tr>
+      <tr><td>GPS tracking</td><td>Yes</td><td>No</td><td>Yes</td></tr>
+      <tr><td>Price</td><td>$79</td><td>$65</td><td>$105</td></tr>
+    </table>
+  </div>
+</section>
+
+<footer>
+  <div>Altitude © 2026</div>
+  <div>Designed &amp; built by Yabsira B.</div>
+</footer>
+
+<script>
+  const products = [
+    {id:1, name:"Trailhead GPS", cat:"Running", price:79, was:99, img:'https://images.unsplash.com/photo-1524805444758-089113d48a6d?w=400&h=400&fit=crop', sale:true},
+    {id:2, name:"Riptide Dive 50", cat:"Diving", price:65, img:'https://images.unsplash.com/photo-1547996160-81dfa63595aa?w=400&h=400&fit=crop'},
+    {id:3, name:"Summit Pro", cat:"Trail", price:105, img:'https://images.unsplash.com/photo-1508057198894-247b23fe5ade?w=400&h=400&fit=crop'},
+    {id:4, name:"Pulse Lite", cat:"Running", price:55, was:65, img:'https://images.unsplash.com/photo-1551816230-ef5deaed4a26?w=400&h=400&fit=crop', sale:true},
+    {id:5, name:"Reef Tracker", cat:"Diving", price:72, img:'https://images.unsplash.com/photo-1539874754764-5a96559165b0?w=400&h=400&fit=crop'},
+    {id:6, name:"Ridge Runner", cat:"Trail", price:92, img:'https://images.unsplash.com/photo-1533139502658-0198f920d8e8?w=400&h=400&fit=crop'},
+  ];
+
+  const colors = ['#101316','#ff4d2e','#1d6fd6','#2f8f5b'];
+
+  const grid = document.getElementById('productGrid');
+  grid.innerHTML = products.map(p => `
+    <div class="product-card" data-cat="${p.cat}">
+      <div class="product-img">
+        ${p.sale ? '<span class="tag-sale">SALE</span>' : ''}
+        <button class="wish-btn" data-wish="${p.id}">♥</button>
+        <img src="${p.img}" alt="${p.name} watch" loading="lazy">
+      </div>
+      <div class="product-meta">
+        <div class="cat">${p.cat}</div>
+        <div class="name">${p.name}</div>
+        <div class="price-line">
+          <span class="now">$${p.price}</span>
+          ${p.was ? `<span class="was">$${p.was}</span>` : ''}
+        </div>
+        <div class="color-dots">
+          ${colors.map(c => `<div class="dot" style="background:${c};"></div>`).join('')}
+        </div>
+      </div>
+    </div>
+  `).join('');
+
+  // Wishlist toggle
+  grid.addEventListener('click', (e) => {
+    const wish = e.target.closest('.wish-btn');
+    if(wish){ wish.classList.toggle('active'); return; }
+  });
+
+  // Category filter
+  document.querySelectorAll('.filter-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      const cat = tab.textContent.trim();
+      document.querySelectorAll('.product-card').forEach(card => {
+        card.style.display = (cat === 'All' || card.dataset.cat === cat) ? '' : 'none';
+      });
+    });
+  });
+</script>
+
+</body>
+</html>
